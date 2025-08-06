@@ -16,7 +16,16 @@ const WorkspaceApp = () => {
     const url = new URL(window.location.href);
     const pathParam = url.searchParams.get('path');
     if (pathParam) {
-      setProjectPath(decodeURIComponent(pathParam));
+      const decodedPath = decodeURIComponent(pathParam);
+      setProjectPath(decodedPath);
+      console.log('WorkspaceApp: Project path from URL:', decodedPath);
+    } else {
+      // Set current directory as default if no path is provided
+      const currentDir = window.location.pathname.split('/').slice(0, -1).join('/');
+      if (currentDir) {
+        setProjectPath(currentDir);
+        console.log('WorkspaceApp: Using current directory as project path:', currentDir);
+      }
     }
   }, [location]);
 

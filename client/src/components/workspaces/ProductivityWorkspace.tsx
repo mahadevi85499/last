@@ -44,6 +44,7 @@ const ProductivityWorkspace = ({ projectDirectory: propDirectory }: Productivity
   useEffect(() => {
     if (propDirectory) {
       setProjectDirectory(propDirectory);
+      console.log('ProductivityWorkspace: Project directory updated:', propDirectory);
     }
   }, [propDirectory]);
 

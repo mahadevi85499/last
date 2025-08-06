@@ -46,6 +46,9 @@ const GitSection = ({ projectDirectory }: GitSectionProps) => {
   const [accessToken, setAccessToken] = useState('');
   const [remoteUrl, setRemoteUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Debug output
+  console.log('GitSection rendered with:', { projectDirectory, gitInfo, loading, error });
 
   // Handle creating a new repository
   const handleCreateRepo = async () => {

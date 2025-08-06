@@ -23,19 +23,33 @@ export function useGitRepo(directoryPath?: string) {
   const [gitInfo, setGitInfo] = useState<GitRepoInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  
+  // Fetch Git info when directory path changes
+  useEffect(() => {
+    if (directoryPath) {
+      console.log('useGitRepo: Directory path changed, fetching Git info:', directoryPath);
+      fetchGitInfo(directoryPath);
+    }
+  }, [directoryPath]);
 
   const fetchGitInfo = async (path: string) => {
     if (!path) {
+      console.log('useGitRepo: No path provided');
       setGitInfo(null);
       setLoading(false);
       return;
     }
 
+    console.log('useGitRepo: Fetching Git info for path:', path);
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/git-info?path=${encodeURIComponent(path)}`);
+      const encodedPath = encodeURIComponent(path);
+      const url = `/api/git-info?path=${encodedPath}`;
+      console.log('useGitRepo: API request URL:', url);
+      
+      const response = await fetch(url);
       
       if (!response.ok) {
         const errorData = await response.json();
@@ -43,6 +57,7 @@ export function useGitRepo(directoryPath?: string) {
       }
       
       const data = await response.json();
+      console.log('useGitRepo: Received Git info:', data);
       setGitInfo(data);
     } catch (err) {
       console.error('Error fetching Git repository information:', err);
