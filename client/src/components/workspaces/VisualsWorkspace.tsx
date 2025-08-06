@@ -13,32 +13,13 @@ import {
 } from "lucide-react";
 
 const VisualsWorkspace = () => {
-  const imageTools = [
-    { name: "Photoshop", url: "#", category: "Editor", rating: 5, lastUsed: "Today" },
-    { name: "Figma", url: "#", category: "Design", rating: 5, lastUsed: "Yesterday" },
-    { name: "Canva", url: "#", category: "Templates", rating: 4, lastUsed: "3 days ago" },
-    { name: "GIMP", url: "#", category: "Editor", rating: 4, lastUsed: "1 week ago" },
-  ];
+  const imageTools: { name: string; url: string; category: string; rating: number; lastUsed: string }[] = [];
 
-  const videoTools = [
-    { name: "After Effects", url: "#", category: "Motion", rating: 5, lastUsed: "Today" },
-    { name: "Premiere Pro", url: "#", category: "Editor", rating: 5, lastUsed: "Yesterday" },
-    { name: "DaVinci Resolve", url: "#", category: "Color", rating: 4, lastUsed: "2 days ago" },
-    { name: "Blender", url: "#", category: "3D", rating: 4, lastUsed: "1 week ago" },
-  ];
+  const videoTools: { name: string; url: string; category: string; rating: number; lastUsed: string }[] = [];
 
-  const audioTools = [
-    { name: "Audacity", url: "#", category: "Editor", rating: 4, lastUsed: "3 days ago" },
-    { name: "Logic Pro", url: "#", category: "DAW", rating: 5, lastUsed: "1 week ago" },
-    { name: "Spotify", url: "#", category: "Streaming", rating: 5, lastUsed: "Today" },
-  ];
+  const audioTools: { name: string; url: string; category: string; rating: number; lastUsed: string }[] = [];
 
-  const recentFiles = [
-    { name: "project_banner.psd", type: "image", size: "24.5 MB", modified: "2 hours ago" },
-    { name: "intro_video.mp4", type: "video", size: "156 MB", modified: "5 hours ago" },
-    { name: "background_music.wav", type: "audio", size: "12.8 MB", modified: "1 day ago" },
-    { name: "logo_variations.ai", type: "image", size: "8.2 MB", modified: "2 days ago" },
-  ];
+  const recentFiles: { name: string; type: string; size: string; modified: string }[] = [];
 
   const renderStars = (rating: number) => {
     return Array.from({ length: 5 }, (_, i) => (
@@ -81,34 +62,40 @@ const VisualsWorkspace = () => {
           </div>
           
           <div className="space-y-3">
-            {imageTools.map((tool, index) => (
-              <div 
-                key={index}
-                className="p-3 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{tool.name}</span>
-                    <Badge variant="outline" className="text-xs">
-                      {tool.category}
-                    </Badge>
+            {imageTools.length > 0 ? (
+              imageTools.map((tool, index) => (
+                <div 
+                  key={index}
+                  className="p-3 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-sm">{tool.name}</span>
+                      <Badge variant="outline" className="text-xs">
+                        {tool.category}
+                      </Badge>
+                    </div>
+                    <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ExternalLink className="h-3 w-3" />
+                    </Button>
                   </div>
-                  <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ExternalLink className="h-3 w-3" />
-                  </Button>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                      {renderStars(tool.rating)}
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      {tool.lastUsed}
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    {renderStars(tool.rating)}
-                  </div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3" />
-                    {tool.lastUsed}
-                  </div>
-                </div>
+              ))
+            ) : (
+              <div className="p-4 text-center text-muted-foreground">
+                <p>No image tools configured</p>
               </div>
-            ))}
+            )}
           </div>
         </Card>
 
@@ -120,34 +107,40 @@ const VisualsWorkspace = () => {
           </div>
           
           <div className="space-y-3">
-            {videoTools.map((tool, index) => (
-              <div 
-                key={index}
-                className="p-3 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{tool.name}</span>
-                    <Badge variant="outline" className="text-xs">
-                      {tool.category}
-                    </Badge>
+            {videoTools.length > 0 ? (
+              videoTools.map((tool, index) => (
+                <div 
+                  key={index}
+                  className="p-3 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-sm">{tool.name}</span>
+                      <Badge variant="outline" className="text-xs">
+                        {tool.category}
+                      </Badge>
+                    </div>
+                    <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ExternalLink className="h-3 w-3" />
+                    </Button>
                   </div>
-                  <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ExternalLink className="h-3 w-3" />
-                  </Button>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                      {renderStars(tool.rating)}
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      {tool.lastUsed}
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    {renderStars(tool.rating)}
-                  </div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3" />
-                    {tool.lastUsed}
-                  </div>
-                </div>
+              ))
+            ) : (
+              <div className="p-4 text-center text-muted-foreground">
+                <p>No video tools configured</p>
               </div>
-            ))}
+            )}
           </div>
         </Card>
 
@@ -159,34 +152,40 @@ const VisualsWorkspace = () => {
           </div>
           
           <div className="space-y-3">
-            {audioTools.map((tool, index) => (
-              <div 
-                key={index}
-                className="p-3 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{tool.name}</span>
-                    <Badge variant="outline" className="text-xs">
-                      {tool.category}
-                    </Badge>
+            {audioTools.length > 0 ? (
+              audioTools.map((tool, index) => (
+                <div 
+                  key={index}
+                  className="p-3 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-sm">{tool.name}</span>
+                      <Badge variant="outline" className="text-xs">
+                        {tool.category}
+                      </Badge>
+                    </div>
+                    <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ExternalLink className="h-3 w-3" />
+                    </Button>
                   </div>
-                  <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ExternalLink className="h-3 w-3" />
-                  </Button>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
+                      {renderStars(tool.rating)}
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      {tool.lastUsed}
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    {renderStars(tool.rating)}
-                  </div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3" />
-                    {tool.lastUsed}
-                  </div>
-                </div>
+              ))
+            ) : (
+              <div className="p-4 text-center text-muted-foreground">
+                <p>No audio tools configured</p>
               </div>
-            ))}
+            )}
           </div>
         </Card>
       </div>
@@ -198,27 +197,33 @@ const VisualsWorkspace = () => {
           <h2 className="text-xl font-semibold">Recent Files</h2>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {recentFiles.map((file, index) => (
-            <div 
-              key={index}
-              className="p-4 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
-            >
-              <div className="flex items-center justify-between mb-2">
-                {getFileIcon(file.type)}
-                <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Download className="h-3 w-3" />
-                </Button>
+        {recentFiles.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {recentFiles.map((file, index) => (
+              <div 
+                key={index}
+                className="p-4 rounded-lg bg-secondary/30 border border-primary/10 hover:border-primary/30 transition-colors group"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  {getFileIcon(file.type)}
+                  <Button size="sm" variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Download className="h-3 w-3" />
+                  </Button>
+                </div>
+                
+                <div className="space-y-1">
+                  <div className="text-sm font-medium truncate">{file.name}</div>
+                  <div className="text-xs text-muted-foreground">{file.size}</div>
+                  <div className="text-xs text-muted-foreground">{file.modified}</div>
+                </div>
               </div>
-              
-              <div className="space-y-1">
-                <div className="text-sm font-medium truncate">{file.name}</div>
-                <div className="text-xs text-muted-foreground">{file.size}</div>
-                <div className="text-xs text-muted-foreground">{file.modified}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-4 text-center text-muted-foreground">
+            <p>No recent files</p>
+          </div>
+        )}
       </Card>
     </div>
   );

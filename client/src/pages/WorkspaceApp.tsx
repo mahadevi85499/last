@@ -1,17 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import WorkspaceSidebar from "@/components/WorkspaceSidebar";
 import ProductivityWorkspace from "@/components/workspaces/ProductivityWorkspace";
 import VisualsWorkspace from "@/components/workspaces/VisualsWorkspace";
 import EntertainmentWorkspace from "@/components/workspaces/EntertainmentWorkspace";
 import ScratchpadWorkspace from "@/components/workspaces/ScratchpadWorkspace";
+import { useLocation } from "wouter";
 
 const WorkspaceApp = () => {
   const [activeWorkspace, setActiveWorkspace] = useState("productivity");
+  const [location] = useLocation();
+  const [projectPath, setProjectPath] = useState<string | null>(null);
+  
+  // Extract path parameter from URL
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const pathParam = url.searchParams.get('path');
+    if (pathParam) {
+      setProjectPath(decodeURIComponent(pathParam));
+    }
+  }, [location]);
 
   const renderWorkspace = () => {
     switch (activeWorkspace) {
       case "productivity":
-        return <ProductivityWorkspace />;
+        return <ProductivityWorkspace projectDirectory={projectPath} />;
       case "visuals":
         return <VisualsWorkspace />;
       case "entertainment":
@@ -19,7 +31,7 @@ const WorkspaceApp = () => {
       case "scratchpad":
         return <ScratchpadWorkspace />;
       default:
-        return <ProductivityWorkspace />;
+        return <ProductivityWorkspace projectDirectory={projectPath} />;
     }
   };
 

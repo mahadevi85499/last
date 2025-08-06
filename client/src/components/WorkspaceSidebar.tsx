@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -21,6 +21,31 @@ interface WorkspaceSidebarProps {
   onWorkspaceChange: (workspace: string) => void;
 }
 
+// Utility function to format bytes to human-readable format
+const formatBytes = (bytes: number): string => {
+  if (bytes === 0) return '0 B';
+  
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  
+  return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+};
+
+// Utility function to format uptime in a human-readable format
+const formatUptime = (seconds: number): string => {
+  const days = Math.floor(seconds / (3600 * 24));
+  const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  } else if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  } else {
+    return `${minutes}m`;
+  }
+};
+
 const workspaces = [
   { id: "productivity", name: "Productivity", icon: Briefcase, color: "cyber-blue" },
   { id: "visuals", name: "Visuals", icon: Palette, color: "cyber-purple" },
@@ -28,8 +53,53 @@ const workspaces = [
   { id: "scratchpad", name: "Scratchpad", icon: FileText, color: "cyber-green" },
 ];
 
+interface SystemMetrics {
+  cpu: {
+    percentage: number;
+    cores: number;
+    model: string;
+  };
+  memory: {
+    percentage: number;
+    total: number;
+    used: number;
+    free: number;
+  };
+  uptime: number;
+}
+
 const WorkspaceSidebar = ({ activeWorkspace, onWorkspaceChange }: WorkspaceSidebarProps) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchMetrics = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/system-metrics');
+        if (!response.ok) {
+          throw new Error('Failed to fetch system metrics');
+        }
+        const data = await response.json();
+        setMetrics(data);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching system metrics:', err);
+        setError('Failed to load system metrics');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMetrics();
+    
+    // Refresh metrics every 5 seconds
+    const intervalId = setInterval(fetchMetrics, 5000);
+    
+    return () => clearInterval(intervalId);
+  }, []);
 
   return (
     <div className={`bg-sidebar border-r border-sidebar-border transition-all duration-300 ${
@@ -42,7 +112,7 @@ const WorkspaceSidebar = ({ activeWorkspace, onWorkspaceChange }: WorkspaceSideb
             {!isCollapsed && (
               <div>
                 <h2 className="text-lg font-semibold text-sidebar-foreground">Workspace</h2>
-                <p className="text-sm text-muted-foreground">Uday Kumar</p>
+                <p className="text-sm text-muted-foreground">User</p>
               </div>
             )}
             <Button
@@ -87,6 +157,8 @@ const WorkspaceSidebar = ({ activeWorkspace, onWorkspaceChange }: WorkspaceSideb
               <div className="flex items-center gap-2 mb-3">
                 <Monitor className="h-4 w-4 text-cyber-blue" />
                 <span className="text-sm font-medium text-sidebar-foreground">System</span>
+                {loading && <span className="text-xs text-muted-foreground ml-auto">Loading...</span>}
+                {error && <span className="text-xs text-red-500 ml-auto">{error}</span>}
               </div>
               
               <div className="space-y-3">
@@ -95,10 +167,18 @@ const WorkspaceSidebar = ({ activeWorkspace, onWorkspaceChange }: WorkspaceSideb
                     <div className="flex items-center gap-1">
                       <Cpu className="h-3 w-3 text-cyber-purple" />
                       <span>CPU</span>
+                      {metrics?.cpu && (
+                        <span className="text-[10px] text-muted-foreground ml-1">
+                          {metrics.cpu.cores} cores
+                        </span>
+                      )}
                     </div>
-                    <span>34%</span>
+                    <span>{metrics?.cpu?.percentage ?? '—'}%</span>
                   </div>
-                  <Progress value={34} className="h-1.5" />
+                  <Progress 
+                    value={metrics?.cpu?.percentage ?? 0} 
+                    className="h-1.5" 
+                  />
                 </div>
                 
                 <div>
@@ -106,11 +186,25 @@ const WorkspaceSidebar = ({ activeWorkspace, onWorkspaceChange }: WorkspaceSideb
                     <div className="flex items-center gap-1">
                       <HardDrive className="h-3 w-3 text-cyber-green" />
                       <span>RAM</span>
+                      {metrics?.memory && (
+                        <span className="text-[10px] text-muted-foreground ml-1">
+                          {formatBytes(metrics.memory.used)} / {formatBytes(metrics.memory.total)}
+                        </span>
+                      )}
                     </div>
-                    <span>67%</span>
+                    <span>{metrics?.memory?.percentage ?? '—'}%</span>
                   </div>
-                  <Progress value={67} className="h-1.5" />
+                  <Progress 
+                    value={metrics?.memory?.percentage ?? 0} 
+                    className="h-1.5" 
+                  />
                 </div>
+
+                {metrics?.uptime && (
+                  <div className="text-xs text-muted-foreground mt-2">
+                    Uptime: {formatUptime(metrics.uptime)}
+                  </div>
+                )}
               </div>
             </Card>
           </div>
@@ -124,7 +218,7 @@ const WorkspaceSidebar = ({ activeWorkspace, onWorkspaceChange }: WorkspaceSideb
             </div>
             {!isCollapsed && (
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-sidebar-foreground truncate">Uday Kumar</p>
+                <p className="text-sm font-medium text-sidebar-foreground truncate">User</p>
                 <p className="text-xs text-muted-foreground">Administrator</p>
               </div>
             )}

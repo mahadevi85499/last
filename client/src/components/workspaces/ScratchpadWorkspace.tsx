@@ -16,42 +16,10 @@ import {
 } from "lucide-react";
 
 const ScratchpadWorkspace = () => {
-  const [notes, setNotes] = useState([
-    {
-      id: 1,
-      title: "Project Ideas",
-      content: "1. Personal AI Assistant\n2. Smart Home Dashboard\n3. Productivity Tracker\n\nNext steps:\n- Research market demand\n- Create wireframes\n- Plan MVP features",
-      lastModified: "2 hours ago",
-      isPinned: true,
-      tags: ["projects", "ideas"]
-    },
-    {
-      id: 2,
-      title: "Meeting Notes - Q4 Planning",
-      content: "Key decisions:\n- Focus on mobile-first approach\n- Implement dark mode\n- Add offline capabilities\n\nAction items:\n- Review competitor analysis\n- Schedule design review\n- Update project timeline",
-      lastModified: "1 day ago",
-      isPinned: false,
-      tags: ["meetings", "planning"]
-    },
-    {
-      id: 3,
-      title: "Code Snippets",
-      content: "// React Hook for Local Storage\nconst useLocalStorage = (key, initialValue) => {\n  const [storedValue, setStoredValue] = useState(() => {\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : initialValue;\n    } catch (error) {\n      return initialValue;\n    }\n  });\n  // ... rest of implementation",
-      lastModified: "3 days ago",
-      isPinned: true,
-      tags: ["code", "react", "hooks"]
-    },
-    {
-      id: 4,
-      title: "Learning Goals 2024",
-      content: "Technical Skills:\n- Master TypeScript\n- Learn Next.js 14\n- Explore AI/ML basics\n- Practice system design\n\nSoft Skills:\n- Improve communication\n- Learn project management\n- Build network\n\nBooks to read:\n- Clean Code\n- System Design Interview",
-      lastModified: "1 week ago",
-      isPinned: false,
-      tags: ["goals", "learning", "career"]
-    }
-  ]);
+  // Empty array for notes - will be populated dynamically
+  const [notes, setNotes] = useState([]);
 
-  const [selectedNote, setSelectedNote] = useState(notes[0]);
+  const [selectedNote, setSelectedNote] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -81,7 +49,7 @@ const ScratchpadWorkspace = () => {
 
   const createNewNote = () => {
     const newNote = {
-      id: Math.max(...notes.map(n => n.id)) + 1,
+      id: notes.length > 0 ? Math.max(...notes.map(n => n.id)) + 1 : 1,
       title: "Untitled Note",
       content: "",
       lastModified: "Just now",
@@ -124,58 +92,72 @@ const ScratchpadWorkspace = () => {
             </div>
             
             <div className="flex-1 overflow-y-auto space-y-2">
-              {filteredNotes
-                .sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0))
-                .map((note) => (
-                <div
-                  key={note.id}
-                  onClick={() => setSelectedNote(note)}
-                  className={`p-3 rounded-lg border cursor-pointer transition-colors ${
-                    selectedNote.id === note.id
-                      ? "bg-primary/20 border-primary/50"
-                      : "bg-secondary/30 border-primary/10 hover:border-primary/30"
-                  }`}
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-medium text-sm truncate flex-1">{note.title}</h3>
-                    <div className="flex items-center gap-1 ml-2">
-                      {note.isPinned && (
-                        <Star className="h-3 w-3 text-cyber-purple fill-current" />
-                      )}
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          togglePin(note.id);
-                        }}
-                        className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Star className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
-                    {note.content.substring(0, 100)}...
-                  </p>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      {note.lastModified}
+              {filteredNotes.length > 0 ? (
+                filteredNotes
+                  .sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0))
+                  .map((note) => (
+                  <div
+                    key={note.id}
+                    onClick={() => setSelectedNote(note)}
+                    className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                      selectedNote && selectedNote.id === note.id
+                        ? "bg-primary/20 border-primary/50"
+                        : "bg-secondary/30 border-primary/10 hover:border-primary/30"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <h3 className="font-medium text-sm truncate flex-1">{note.title}</h3>
+                      <div className="flex items-center gap-1 ml-2">
+                        {note.isPinned && (
+                          <Star className="h-3 w-3 text-cyber-purple fill-current" />
+                        )}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            togglePin(note.id);
+                          }}
+                          className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Star className="h-3 w-3" />
+                        </Button>
+                      </div>
                     </div>
                     
-                    <div className="flex gap-1">
-                      {note.tags.slice(0, 2).map((tag, index) => (
-                        <Badge key={index} variant="outline" className="text-xs py-0 px-1">
-                          {tag}
-                        </Badge>
-                      ))}
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+                      {note.content.substring(0, 100)}...
+                    </p>
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="h-3 w-3" />
+                        {note.lastModified}
+                      </div>
+                      
+                      <div className="flex gap-1">
+                        {note.tags.slice(0, 2).map((tag, index) => (
+                          <Badge key={index} variant="outline" className="text-xs py-0 px-1">
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
                     </div>
                   </div>
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full text-center p-6">
+                  <FileText className="h-10 w-10 text-muted-foreground mb-4 opacity-50" />
+                  <h3 className="text-sm font-medium mb-1">No notes found</h3>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    {searchQuery ? "Try a different search term" : "Create your first note to get started"}
+                  </p>
+                  <Button onClick={createNewNote} size="sm" variant="outline">
+                    <Plus className="h-3 w-3 mr-2" />
+                    Create Note
+                  </Button>
                 </div>
-              ))}
+              )}
             </div>
           </Card>
         </div>

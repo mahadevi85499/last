@@ -55,7 +55,7 @@ const WelcomeScreen = ({ onComplete }: WelcomeScreenProps) => {
           </div>
           
           <h1 className="text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-4">
-            {getGreeting()}, Uday
+            {getGreeting()}, User
           </h1>
           <p className="text-xl text-muted-foreground mb-2">
             Welcome back to your workspace
@@ -77,15 +77,15 @@ const WelcomeScreen = ({ onComplete }: WelcomeScreenProps) => {
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-secondary/50 rounded-lg p-4">
-              <div className="text-2xl font-bold text-cyber-blue">8.5h</div>
+              <div className="text-2xl font-bold text-cyber-blue">--</div>
               <div className="text-sm text-muted-foreground">Yesterday's Activity</div>
             </div>
             <div className="bg-secondary/50 rounded-lg p-4">
-              <div className="text-2xl font-bold text-cyber-purple">12</div>
+              <div className="text-2xl font-bold text-cyber-purple">--</div>
               <div className="text-sm text-muted-foreground">Active Projects</div>
             </div>
             <div className="bg-secondary/50 rounded-lg p-4">
-              <div className="text-2xl font-bold text-cyber-green">94%</div>
+              <div className="text-2xl font-bold text-cyber-green">--</div>
               <div className="text-sm text-muted-foreground">Productivity Score</div>
             </div>
           </div>
